@@ -1,87 +1,38 @@
-CNN Forward Pass Implementation
+# CIFAR-10 classification in MATLAB
 
-The project focuses on building and evaluating the forward pass of a pre-trained, 18-layer Convolutional Neural Network (CNN) for object recognition on the CIFAR-10 dataset.
+How often does the correct class make the top three guesses? This project implements the forward pass of a pretrained 18-layer convolutional network in MATLAB. It takes a 32 × 32 RGB image and returns a probability for each of ten classes.
 
-Project Overview:
-The primary goal of this project was to implement the core computational layers of a CNN from scratch using fundamental MATLAB operations. The network takes a 32x32 color image as input and outputs a probability distribution over 10 object classes. This project covers the inference stage of a deep learning pipeline, where a pre-trained model is used to make predictions.
+## Reported results
 
-The key objectives achieved include:
+The original evaluation used 10,000 CIFAR-10 test images.
 
-    Implementing modular functions for each type of CNN layer.
+| Metric | Accuracy | What counts as correct |
+| --- | ---: | --- |
+| Top 1 | 43.71% | The highest-ranked class matches the label. |
+| Top 3 | Over 70% | The label appears among the three highest-ranked classes. |
 
-    Assembling these functions into a full 18-layer pipeline.
+The repository omits the model and data files needed to reproduce these figures.
 
-    Evaluating the network's performance on the 10,000-image CIFAR-10 test set.
+## Run the demo
 
-    Exploring the network's behavior with custom, out-of-class images.
+1. Place `CNNparameters.mat`, `cifar10testdata.mat` and `debuggingTest.mat` in the repository root.
+2. Open that folder in MATLAB and run [main_demo_routine.m](main_demo_routine.m) from the Command Window.
 
-Key Results
+```matlab
+main_demo_routine
+```
 
-After running the full performance evaluation, our implementation achieved:
+The demo shows how one image changes through convolution, ReLU, pooling and the fully connected layer before displaying the classification.
 
-    Overall Top-1 Accuracy: 43.71%
+## Evaluate the model
 
-        This is over 4 times better than random guessing (10%), demonstrating that the network successfully learned meaningful visual features.
+Both evaluation scripts need the parameters and CIFAR-10 test data. Run them separately from the same folder.
 
-    Top-3 Accuracy: Over 70%
+| MATLAB command | Output |
+| --- | --- |
+| [`run_performance_evaluation`](run_performance_evaluation.m) | Top-1 accuracy and a confusion matrix with true classes in rows and predictions in columns |
+| [`run_top_k_evaluation`](run_top_k_evaluation.m) | Accuracy as the number of guesses increases from 1 to 10 |
 
-        This shows that even when the top guess is incorrect, the true class is often within the network's top three predictions.
+## Trace a prediction
 
-The network made logical errors based on visual similarity (e.g., confusing 'cats' and 'dogs'), but also revealed interesting behaviors, such as confusing 'airplanes' and 'ships', likely due to similar blue backgrounds in the training data.
-How to Run the Project
-
-All scripts are designed to be run from the MATLAB command window, provided the required .mat data files are in the same directory.
-Main Demonstration
-
-To see a full demonstration of the CNN processing a single test image and visualizing key results, run the main demo script:
-
->> run_project_demo
-
-This script will produce several figures showing the original image, intermediate feature maps, and the final classification result.
-Performance Evaluation
-
-To replicate our final performance results, run the evaluation script. Note: This will take several minutes to process all 10,000 images.
-
->> run_performance_evaluation
-
-This will output the final accuracy and the 10x10 confusion matrix to the command window.
-Project Structure
-
-The project is organized into a set of modular functions and high-level scripts:
-Core Layer Functions (apply_*.m)
-
-These are the fundamental building blocks of the network. Each function is self-contained and heavily commented.
-
-    apply_imnormalize.m
-
-    apply_convolve.m
-
-    apply_relu.m
-
-    apply_maxpool.m
-
-    apply_fullconnect.m
-
-    apply_softmax.m
-
-Main Scripts
-
-    run_cnn_forward_pass.m: The central "engine" function that executes the full 18-layer pipeline for a single image.
-
-    run_project_demo.m: The main demo routine for showcasing the project's functionality.
-
-    run_performance_evaluation.m: The script used to generate the final accuracy and confusion matrix.
-
-    run_custom_image_test.m: A script for exploratory testing on custom images.
-
-    run_top_k_evaluation.m: The script for the extra credit Top-K analysis.
-
-Data Files (Not included in this repository)
-
-The scripts require the following .mat files to be present in the root directory:
-
-    cifar10testdata.mat
-
-    CNNparameters.mat
-
-    debuggingTest.mat
+[run_cnn_forward_pass.m](run_cnn_forward_pass.m) starts with [image normalization](apply_imnormalize.m), then applies repeated blocks of [convolution](apply_convolve.m), [ReLU](apply_relu.m) and [max pooling](apply_maxpool.m). A [fully connected layer](apply_fullconnect.m) produces class scores, which [softmax](apply_softmax.m) converts to probabilities.
